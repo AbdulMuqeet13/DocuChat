@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Brand, Toast, WorkspaceSummary } from '@/types/models';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -9,10 +10,16 @@ declare module 'react' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            name: string;
+            brand: Brand;
             auth: Auth;
-            sidebarOpen: boolean;
+            workspaces: WorkspaceSummary[];
+            currentWorkspaceId: number | null;
+            demo: { enabled: boolean };
+            status: string | null;
             [key: string]: unknown;
+        };
+        flashDataType: {
+            toast?: Toast;
         };
     }
 }

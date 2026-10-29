@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthorization();
+    }
+
+    /**
+     * Administrators own the installation brand. In demo mode every visitor may
+     * preview their own brand, which is stored in their session only.
+     */
+    protected function configureAuthorization(): void
+    {
+        Gate::define('manage-branding', fn (User $user): bool => $user->is_admin || config('demo.enabled'));
+        Gate::define('view-ai-usage', fn (User $user): bool => $user->is_admin);
     }
 
     /**

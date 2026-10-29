@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Branding\BrandingService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,12 +36,26 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'brand' => fn (): array => app(BrandingService::class)->current()->toArray(),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user?->only(['id', 'name', 'email', 'is_admin', 'is_sandbox']),
+                'can' => [
+                    'manageBranding' => $user?->can('manage-branding') ?? false,
+                    'viewAiUsage' => $user?->can('view-ai-usage') ?? false,
+                ],
             ],
+            'workspaces' => fn (): array => $user
+                ? $user->workspaces()->orderBy('name')->get(['id', 'name', 'brand_color', 'logo_path'])->all()
+                : [],
+            'currentWorkspaceId' => fn (): ?int => $user?->current_workspace_id,
+            'demo' => [
+                'enabled' => (bool) config('demo.enabled'),
+            ],
+            'status' => fn (): ?string => $request->session()->get('status'),
         ];
     }
 }

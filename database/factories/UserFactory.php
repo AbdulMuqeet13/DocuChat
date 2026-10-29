@@ -34,6 +34,26 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user administers the installation.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is a throwaway demo sandbox account.
+     */
+    public function sandbox(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_sandbox' => true,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static
