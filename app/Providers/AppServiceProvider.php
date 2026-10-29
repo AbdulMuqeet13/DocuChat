@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\AI\AiManager;
+use App\Services\Documents\Chunking\TextChunker;
+use App\Services\VectorStore\MysqlJsonVectorStore;
+use App\Services\VectorStore\VectorStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AiManager::class);
+        $this->app->bind(VectorStore::class, MysqlJsonVectorStore::class);
+        $this->app->bind(TextChunker::class, fn (): TextChunker => TextChunker::fromConfig());
     }
 
     /**

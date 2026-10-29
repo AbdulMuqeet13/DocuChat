@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import {
     CloseIcon,
+    DocumentIcon,
     GridIcon,
     HomeIcon,
     LogoutIcon,
@@ -21,6 +22,7 @@ import { edit as editBranding } from '@/routes/branding';
 import { destroy as resetBrandPreview } from '@/routes/branding/preview';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editWorkspace, index, show } from '@/routes/workspaces';
+import { index as documentsIndex } from '@/routes/workspaces/documents';
 
 type NavItem = {
     label: string;
@@ -98,6 +100,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   href: show.url(currentWorkspaceId),
                   icon: <HomeIcon />,
                   exact: true,
+              },
+              {
+                  label: 'Documents',
+                  href: documentsIndex.url(currentWorkspaceId),
+                  icon: <DocumentIcon />,
               },
               {
                   label: 'Settings',

@@ -34,3 +34,36 @@ export type Toast = {
     type: 'success' | 'error';
     message: string;
 };
+
+export type DocumentStatus = 'queued' | 'processing' | 'ready' | 'failed';
+
+export type DocumentItem = {
+    id: number;
+    title: string;
+    source_type: 'upload' | 'url';
+    source_url: string | null;
+    original_filename: string | null;
+    format: string;
+    size_bytes: number | null;
+    status: DocumentStatus;
+    status_label: string;
+    error_message: string | null;
+    page_count: number | null;
+    chunk_count: number;
+    character_count: number;
+    is_sample: boolean;
+    processed_at: string | null;
+    created_at: string | null;
+};
+
+export type DocumentChunkItem = {
+    id: number;
+    chunk_index: number;
+    page_number: number | null;
+    content: string;
+    token_count: number;
+};
+
+export type ResourceCollection<T> = {
+    data: T[];
+};
