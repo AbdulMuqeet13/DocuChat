@@ -44,3 +44,32 @@ export function formatRelativeTime(iso: string | null): string {
 export function formatNumber(value: number): string {
     return new Intl.NumberFormat().format(value);
 }
+
+export function formatPercent(ratio: number | null): string {
+    return ratio === null ? '—' : `${Math.round(ratio * 100)}%`;
+}
+
+export function formatUsd(value: number): string {
+    const digits = value !== 0 && Math.abs(value) < 1 ? 4 : 2;
+
+    return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: digits,
+    }).format(value);
+}
+
+export function formatCompact(value: number): string {
+    return new Intl.NumberFormat(undefined, {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+    }).format(value);
+}
+
+export function formatShortDate(isoDate: string): string {
+    return new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+    });
+}

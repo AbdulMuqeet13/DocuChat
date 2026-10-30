@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import {
+    ChartIcon,
     ChatIcon,
     CloseIcon,
     CodeIcon,
     DocumentIcon,
+    DollarIcon,
     GridIcon,
     HomeIcon,
     LogoutIcon,
@@ -20,12 +22,14 @@ import { WorkspaceSwitcher } from '@/components/workspace-switcher';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
+import { aiUsage } from '@/routes/admin';
 import { edit as editBranding } from '@/routes/branding';
 import { destroy as resetBrandPreview } from '@/routes/branding/preview';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editWorkspace, index, show } from '@/routes/workspaces';
 import { index as chatIndex } from '@/routes/workspaces/chat';
 import { index as documentsIndex } from '@/routes/workspaces/documents';
+import { show as insightsShow } from '@/routes/workspaces/insights';
 import { edit as widgetEdit } from '@/routes/workspaces/widget';
 
 type NavItem = {
@@ -121,6 +125,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   icon: <CodeIcon />,
               },
               {
+                  label: 'Insights',
+                  href: insightsShow.url(currentWorkspaceId),
+                  icon: <ChartIcon />,
+              },
+              {
                   label: 'Settings',
                   href: editWorkspace.url(currentWorkspaceId),
                   icon: <SettingsIcon />,
@@ -141,6 +150,15 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       label: 'Branding',
                       href: editBranding.url(),
                       icon: <PaletteIcon />,
+                  },
+              ]
+            : []),
+        ...(auth.can.viewAiUsage
+            ? [
+                  {
+                      label: 'AI usage',
+                      href: aiUsage.url(),
+                      icon: <DollarIcon />,
                   },
               ]
             : []),
