@@ -5,6 +5,7 @@ import { BrandMark } from '@/components/brand-mark';
 import {
     ChatIcon,
     CloseIcon,
+    CodeIcon,
     DocumentIcon,
     GridIcon,
     HomeIcon,
@@ -25,6 +26,7 @@ import { edit as editProfile } from '@/routes/profile';
 import { edit as editWorkspace, index, show } from '@/routes/workspaces';
 import { index as chatIndex } from '@/routes/workspaces/chat';
 import { index as documentsIndex } from '@/routes/workspaces/documents';
+import { edit as widgetEdit } from '@/routes/workspaces/widget';
 
 type NavItem = {
     label: string;
@@ -112,6 +114,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   label: 'Chat',
                   href: chatIndex.url(currentWorkspaceId),
                   icon: <ChatIcon />,
+              },
+              {
+                  label: 'Widget',
+                  href: widgetEdit.url(currentWorkspaceId),
+                  icon: <CodeIcon />,
               },
               {
                   label: 'Settings',

@@ -12,6 +12,8 @@ use App\Http\Controllers\MessageStreamController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StarterQuestionController;
 use App\Http\Controllers\WebPageImportController;
+use App\Http\Controllers\WidgetPreviewController;
+use App\Http\Controllers\WidgetSettingsController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\RememberCurrentWorkspace;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,10 @@ Route::middleware('auth')->group(function () {
         Route::put('messages/{message}/feedback', [MessageFeedbackController::class, 'update'])->name('messages.feedback');
 
         Route::put('starter-questions', [StarterQuestionController::class, 'update'])->name('starter-questions.update');
+
+        Route::get('widget', [WidgetSettingsController::class, 'edit'])->name('widget.edit');
+        Route::put('widget', [WidgetSettingsController::class, 'update'])->name('widget.update');
+        Route::get('widget/preview', WidgetPreviewController::class)->name('widget.preview');
     });
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');

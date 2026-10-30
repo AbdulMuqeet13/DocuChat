@@ -45,6 +45,25 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('widget', function (Request $request): array {
+            $tooMany = fn (): JsonResponse => response()->json([
+                'message' => 'You are sending messages very quickly. Please wait a moment and try again.',
+            ], 429);
+
+            $perIp = config('demo.enabled')
+                ? Limit::perHour((int) config('demo.limits.widget_messages_per_ip_per_hour'))
+                : Limit::perMinute((int) config('widget.messages_per_ip_per_minute'));
+
+            return [
+                $perIp->by('widget-ip:'.$request->ip())->response($tooMany),
+                Limit::perHour((int) config('widget.messages_per_workspace_per_hour'))
+                    ->by('widget-workspace:'.$request->route('publicKey'))
+                    ->response(fn (): JsonResponse => response()->json([
+                        'message' => 'This assistant is very busy right now. Please try again later.',
+                    ], 429)),
+            ];
+        });
+
         RateLimiter::for('chat', function (Request $request): array {
             $tooMany = fn (): JsonResponse => response()->json([
                 'message' => 'You are asking questions very quickly. Please wait a moment and try again.',
