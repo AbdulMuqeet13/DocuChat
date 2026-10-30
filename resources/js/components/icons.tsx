@@ -174,3 +174,28 @@ export const EyeIcon = (props: IconProps) => (
         <circle cx="12" cy="12" r="3" />
     </Icon>
 );
+
+export const ThumbUpIcon = (props: IconProps) => (
+    <Icon {...props}>
+        <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 17.2 21H7" />
+    </Icon>
+);
+
+export const ThumbDownIcon = (props: IconProps) => (
+    <Icon {...props}>
+        <path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1zM17 14l-4 7a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.3-8A2 2 0 0 1 6.8 3H17" />
+    </Icon>
+);
+
+export const SendIcon = (props: IconProps) => (
+    <Icon {...props}>
+        <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+    </Icon>
+);
+
+export const BookIcon = (props: IconProps) => (
+    <Icon {...props}>
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
+        <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+    </Icon>
+);

@@ -7,6 +7,7 @@ use App\Actions\Workspaces\DeleteWorkspace;
 use App\Actions\Workspaces\SwitchWorkspace;
 use App\Actions\Workspaces\UpdateWorkspace;
 use App\Http\Requests\StoreWorkspaceRequest;
+use App\Http\Requests\UpdateStarterQuestionsRequest;
 use App\Http\Requests\UpdateWorkspaceRequest;
 use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
@@ -65,6 +66,8 @@ class WorkspaceController extends Controller
 
         return Inertia::render('workspaces/edit', [
             'workspace' => $workspace,
+            'starterQuestions' => $workspace->starterQuestions()->pluck('question'),
+            'maxStarterQuestions' => UpdateStarterQuestionsRequest::MAX_QUESTIONS,
         ]);
     }
 

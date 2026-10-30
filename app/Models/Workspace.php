@@ -83,6 +83,30 @@ class Workspace extends Model
     }
 
     /**
+     * @return HasMany<StarterQuestion, $this>
+     */
+    public function starterQuestions(): HasMany
+    {
+        return $this->hasMany(StarterQuestion::class)->orderBy('position');
+    }
+
+    /**
+     * @return HasMany<Conversation, $this>
+     */
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    /**
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    /**
      * @return Attribute<string|null, never>
      */
     protected function logoUrl(): Attribute

@@ -67,3 +67,30 @@ export type DocumentChunkItem = {
 export type ResourceCollection<T> = {
     data: T[];
 };
+
+export type Citation = {
+    marker: number;
+    chunk_id: number;
+    document_id: number;
+    document_title: string;
+    page_number: number | null;
+    excerpt: string;
+};
+
+export type ChatMessageItem = {
+    id: number;
+    role: 'user' | 'assistant';
+    content: string;
+    status: 'pending' | 'streaming' | 'complete' | 'failed';
+    citations: Citation[];
+    is_unanswered: boolean;
+    feedback: 'up' | 'down' | null;
+    error_message: string | null;
+    created_at: string | null;
+};
+
+export type ConversationSummary = {
+    id: number;
+    title: string | null;
+    last_message_at: string | null;
+};

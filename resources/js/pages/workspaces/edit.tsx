@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { AppHead } from '@/components/app-head';
+import { StarterQuestionsForm } from '@/components/chat/starter-questions-form';
 import { ColorSwatches } from '@/components/color-swatches';
 import { TrashIcon } from '@/components/icons';
 import { PageHeader } from '@/components/page-header';
@@ -24,7 +25,15 @@ type WorkspaceForm = {
     remove_logo: boolean;
 };
 
-export default function EditWorkspace({ workspace }: { workspace: Workspace }) {
+export default function EditWorkspace({
+    workspace,
+    starterQuestions,
+    maxStarterQuestions,
+}: {
+    workspace: Workspace;
+    starterQuestions: string[];
+    maxStarterQuestions: number;
+}) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
@@ -198,6 +207,12 @@ export default function EditWorkspace({ workspace }: { workspace: Workspace }) {
                         </div>
                     </form>
                 </Card>
+
+                <StarterQuestionsForm
+                    workspaceId={workspace.id}
+                    questions={starterQuestions}
+                    max={maxStarterQuestions}
+                />
 
                 <Card className="ring-red-200">
                     <CardHeader

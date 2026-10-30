@@ -8,9 +8,13 @@ use App\Services\Documents\Chunking\TextChunker;
 use App\Services\VectorStore\MysqlJsonVectorStore;
 use App\Services\VectorStore\VectorStore;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -33,6 +37,34 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Chat questions cost money, so they are limited per user and, in demo mode, per IP too.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('chat', function (Request $request): array {
+            $tooMany = fn (): JsonResponse => response()->json([
+                'message' => 'You are asking questions very quickly. Please wait a moment and try again.',
+            ], 429);
+
+            if (! config('demo.enabled')) {
+                return [Limit::perMinute(30)->by('chat-user:'.$request->user()?->id)->response($tooMany)];
+            }
+
+            return [
+                Limit::perHour((int) config('demo.limits.chat_messages_per_hour'))
+                    ->by('chat-user:'.$request->user()?->id)
+                    ->response(fn (): JsonResponse => response()->json([
+                        'message' => 'You have reached the demo limit of questions per hour. Please try again later.',
+                    ], 429)),
+                Limit::perHour((int) config('demo.limits.requests_per_ip_per_hour'))
+                    ->by('chat-ip:'.$request->ip())
+                    ->response($tooMany),
+            ];
+        });
     }
 
     /**

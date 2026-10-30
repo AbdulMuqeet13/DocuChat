@@ -1,10 +1,16 @@
 <?php
 
 use App\Http\Controllers\BrandingController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\ChatMessageController;
+use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentRetryController;
+use App\Http\Controllers\MessageFeedbackController;
+use App\Http\Controllers\MessageStreamController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StarterQuestionController;
 use App\Http\Controllers\WebPageImportController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\RememberCurrentWorkspace;
@@ -21,6 +27,15 @@ Route::middleware('auth')->group(function () {
         Route::resource('documents', DocumentController::class)->only(['index', 'store', 'show', 'destroy']);
         Route::post('documents/web-pages', [WebPageImportController::class, 'store'])->name('documents.web-pages.store');
         Route::post('documents/{document}/retry', [DocumentRetryController::class, 'store'])->name('documents.retry');
+
+        Route::get('chat', [ChatController::class, 'index'])->name('chat.index');
+        Route::get('chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+        Route::delete('chat/{conversation}', [ConversationController::class, 'destroy'])->name('chat.destroy');
+        Route::post('chat-messages', [ChatMessageController::class, 'store'])->middleware('throttle:chat')->name('chat.messages.store');
+        Route::get('messages/{message}/stream', [MessageStreamController::class, 'show'])->name('messages.stream');
+        Route::put('messages/{message}/feedback', [MessageFeedbackController::class, 'update'])->name('messages.feedback');
+
+        Route::put('starter-questions', [StarterQuestionController::class, 'update'])->name('starter-questions.update');
     });
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
