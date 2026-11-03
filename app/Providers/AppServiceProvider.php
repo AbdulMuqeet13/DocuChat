@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,17 +42,47 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureRateLimiting();
         $this->configureDevCommands();
+        $this->configureErrorPages();
+    }
+
+    /**
+     * Branded error pages for browser visits. JSON callers (the widget, fetch)
+     * keep JSON errors, and 500s show the debug page while APP_DEBUG is on.
+     */
+    protected function configureErrorPages(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $status = $response->statusCode();
+
+            if ($response->request->expectsJson() && ! $response->request->header('X-Inertia')) {
+                return null;
+            }
+
+            if ($status === 419) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => 'Your session expired. Please try that again.']);
+
+                return back();
+            }
+
+            if (in_array($status, [403, 404, 429, 503], true) || ($status >= 500 && ! config('app.debug'))) {
+                return $response->render('errors/show', ['status' => $status])->withSharedData();
+            }
+
+            return null;
+        });
     }
 
     /**
      * Processes started by `composer run dev`. The server needs --no-reload so it
-     * honours PHP_CLI_SERVER_WORKERS (a streaming answer holds one worker), and
-     * the scheduler runs topic grouping locally.
+     * honours PHP_CLI_SERVER_WORKERS (a streaming answer holds one worker), the
+     * scheduler runs topic grouping locally, and the worker covers every queue.
      */
     protected function configureDevCommands(): void
     {
         DevCommands::artisan('serve --no-reload', 'server');
         DevCommands::artisan('schedule:work', 'scheduler');
+        // Chat answers first, then document processing, then background labeling.
+        DevCommands::artisan('queue:listen --queue=default,documents,low --tries=1 --timeout=0', 'queue');
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Actions\Workspaces\CreateWorkspace;
 use App\Actions\Workspaces\DeleteWorkspace;
 use App\Actions\Workspaces\SwitchWorkspace;
 use App\Actions\Workspaces\UpdateWorkspace;
+use App\Enums\MessageRole;
 use App\Http\Requests\StoreWorkspaceRequest;
 use App\Http\Requests\UpdateStarterQuestionsRequest;
 use App\Http\Requests\UpdateWorkspaceRequest;
@@ -57,6 +58,20 @@ class WorkspaceController extends Controller
 
         return Inertia::render('workspaces/show', [
             'workspace' => $workspace,
+            'overview' => fn (): array => [
+                'documents' => $workspace->documents()->count(),
+                'readyDocuments' => $workspace->documents()->ready()->count(),
+                'questionsLast30Days' => $workspace->messages()
+                    ->where('role', MessageRole::User)
+                    ->where('created_at', '>=', now()->subDays(30))
+                    ->count(),
+                'unansweredLast30Days' => $workspace->messages()
+                    ->where('is_unanswered', true)
+                    ->where('created_at', '>=', now()->subDays(30))
+                    ->count(),
+                'hasConversations' => $workspace->conversations()->exists(),
+                'allowedDomains' => count($workspace->allowed_domains),
+            ],
         ]);
     }
 

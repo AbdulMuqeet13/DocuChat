@@ -19,7 +19,10 @@ class LabelTopics implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 120;
 
-    public function __construct(public Workspace $workspace) {}
+    public function __construct(public Workspace $workspace)
+    {
+        $this->onQueue('low');
+    }
 
     public function uniqueId(): string
     {

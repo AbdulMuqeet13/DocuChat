@@ -15,13 +15,7 @@ export function Toaster() {
     const [toasts, setToasts] = useState<QueuedToast[]>([]);
 
     useEffect(() => {
-        return router.on('flash', (event) => {
-            const toast = event.detail.flash.toast;
-
-            if (!toast) {
-                return;
-            }
-
+        const show = (toast: Toast) => {
             const id = Date.now() + Math.random();
             setToasts((current) => [...current, { ...toast, id }]);
             window.setTimeout(
@@ -31,7 +25,27 @@ export function Toaster() {
                     ),
                 DISMISS_AFTER_MS,
             );
+        };
+
+        const removeFlash = router.on('flash', (event) => {
+            if (event.detail.flash.toast) {
+                show(event.detail.flash.toast);
+            }
         });
+
+        // A page visit that never reached the server (offline, DNS, timeout).
+        const removeNetworkError = router.on('networkError', () => {
+            show({
+                type: 'error',
+                message:
+                    'Could not reach the server. Check your connection and try again.',
+            });
+        });
+
+        return () => {
+            removeFlash();
+            removeNetworkError();
+        };
     }, []);
 
     return (

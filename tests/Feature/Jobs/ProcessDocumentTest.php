@@ -12,6 +12,7 @@ use App\Services\AI\Exceptions\AiRateLimitedException;
 use App\Services\AI\Testing\FakeAiClient;
 use App\Services\Documents\Web\HostResolver;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PhpOffice\PhpWord\IOFactory;
@@ -199,4 +200,13 @@ it('replaces old chunks when a document is processed again', function () {
     ProcessDocument::dispatchSync($document->fresh());
 
     expect($document->chunks()->sole()->content)->toBe('Version two of the text.');
+});
+
+it('runs on the documents queue so chat answers are never stuck behind it', function () {
+    Queue::fake();
+    $document = Document::factory()->queued()->create();
+
+    ProcessDocument::dispatch($document);
+
+    Queue::assertPushedOn('documents', ProcessDocument::class);
 });

@@ -22,7 +22,11 @@ class ProcessDocument implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public Document $document) {}
+    public function __construct(public Document $document)
+    {
+        // Separate queue so long ingestion never delays live chat answers.
+        $this->onQueue('documents');
+    }
 
     /**
      * Seconds to wait before retrying after a transient AI failure.

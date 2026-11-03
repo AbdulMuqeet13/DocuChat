@@ -4,7 +4,7 @@ import AuthLayout from '@/layouts/auth-layout';
 
 void createInertiaApp({
     layout: (name) => {
-        if (name === 'welcome') {
+        if (name === 'welcome' || name.startsWith('errors/')) {
             return null;
         }
 
