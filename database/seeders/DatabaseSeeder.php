@@ -2,15 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Demo\ProvisionSampleWorkspaces;
+use App\Actions\Demo\SeedSampleWorkspaces;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the administrator and the fictional sample workspaces.
      */
-    public function run(): void
+    public function run(SeedSampleWorkspaces $seedSampleWorkspaces): void
     {
         $admin = User::query()->firstOrNew(['email' => config('demo.admin.email')]);
 
@@ -20,5 +22,9 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
             'is_admin' => true,
         ])->save();
+
+        if (ProvisionSampleWorkspaces::templates() === []) {
+            $seedSampleWorkspaces->handle($admin);
+        }
     }
 }

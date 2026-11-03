@@ -14,7 +14,12 @@ declare module '@inertiajs/core' {
             auth: Auth;
             workspaces: WorkspaceSummary[];
             currentWorkspaceId: number | null;
-            demo: { enabled: boolean };
+            demo: {
+                enabled: boolean;
+                resetTime: string | null;
+                aiPaused: boolean;
+                isSandbox: boolean;
+            };
             status: string | null;
             [key: string]: unknown;
         };

@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
+import { DemoBanner } from '@/components/demo-banner';
 import {
     ChartIcon,
     ChatIcon,
@@ -252,8 +253,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-screen">
-            {brand.isPreview && <BrandPreviewBanner />}
-
             {/* Desktop sidebar */}
             <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-slate-200 bg-slate-50/80 backdrop-blur lg:block">
                 <Sidebar />
@@ -293,6 +292,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             )}
 
             <main className="lg:pl-72">
+                <DemoBanner />
+                {brand.isPreview && <BrandPreviewBanner />}
                 <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
                     {children}
                 </div>

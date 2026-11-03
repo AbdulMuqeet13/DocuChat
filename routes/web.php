@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChatMessageController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoSessionController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentRetryController;
 use App\Http\Controllers\InsightsController;
@@ -25,15 +26,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+Route::post('demo', [DemoSessionController::class, 'store'])
+    ->middleware(['guest', 'throttle:demo-session'])
+    ->name('demo.store');
+
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('workspaces', WorkspaceController::class);
 
     Route::scopeBindings()->middleware(RememberCurrentWorkspace::class)->prefix('workspaces/{workspace}')->name('workspaces.')->group(function () {
-        Route::resource('documents', DocumentController::class)->only(['index', 'store', 'show', 'destroy']);
-        Route::post('documents/web-pages', [WebPageImportController::class, 'store'])->name('documents.web-pages.store');
-        Route::post('documents/{document}/retry', [DocumentRetryController::class, 'store'])->name('documents.retry');
+        Route::resource('documents', DocumentController::class)->only(['index', 'show', 'destroy']);
+        Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:documents')->name('documents.store');
+        Route::post('documents/web-pages', [WebPageImportController::class, 'store'])->middleware('throttle:documents')->name('documents.web-pages.store');
+        Route::post('documents/{document}/retry', [DocumentRetryController::class, 'store'])->middleware('throttle:documents')->name('documents.retry');
 
         Route::get('chat', [ChatController::class, 'index'])->name('chat.index');
         Route::get('chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');

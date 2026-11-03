@@ -1,15 +1,16 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import { AppHead } from '@/components/app-head';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClasses } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { register } from '@/routes';
+import { store as startDemo } from '@/routes/demo';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 export default function Login() {
-    const { status } = usePage().props;
+    const { status, demo } = usePage().props;
 
     return (
         <>
@@ -86,6 +87,22 @@ export default function Login() {
                     </>
                 )}
             </Form>
+
+            {demo.enabled && (
+                <div className="mt-6 rounded-lg bg-brand-soft p-4 text-center">
+                    <p className="text-sm text-slate-700">
+                        Just exploring? Skip sign-up and get a private demo
+                        copy.
+                    </p>
+                    <Link
+                        href={startDemo()}
+                        as="button"
+                        className={buttonClasses('primary', 'sm', 'mt-3')}
+                    >
+                        Try the live demo
+                    </Link>
+                </div>
+            )}
 
             <p className="mt-6 text-center text-sm text-slate-500">
                 New here?{' '}

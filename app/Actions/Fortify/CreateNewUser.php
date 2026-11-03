@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Demo\ProvisionSampleWorkspaces;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -12,6 +13,8 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
+
+    public function __construct(private ProvisionSampleWorkspaces $provisionSampleWorkspaces) {}
 
     /**
      * Validate and create a newly registered user.
@@ -34,10 +37,19 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
         ]);
+
+        // In the public demo every new account is a sandbox: it starts with
+        // its own copy of the sample workspaces and is wiped by demo:reset.
+        if (config('demo.enabled')) {
+            $user->forceFill(['is_sandbox' => true])->save();
+            $this->provisionSampleWorkspaces->handle($user);
+        }
+
+        return $user;
     }
 }

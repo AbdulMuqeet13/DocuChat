@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { AppHead } from '@/components/app-head';
 import { BrandMark } from '@/components/brand-mark';
 import {
@@ -9,9 +9,10 @@ import {
     GridIcon,
     SparklesIcon,
 } from '@/components/icons';
-import { ButtonLink } from '@/components/ui/button';
+import { ButtonLink, buttonClasses } from '@/components/ui/button';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
 import { dashboard, login, register } from '@/routes';
+import { store as startDemo } from '@/routes/demo';
 
 const features = [
     {
@@ -53,7 +54,7 @@ const features = [
 ];
 
 export default function Welcome() {
-    const { auth, brand } = usePage().props;
+    const { auth, brand, demo } = usePage().props;
 
     useBrandTheme();
 
@@ -97,8 +98,27 @@ export default function Welcome() {
                             and puts it on any website.
                         </p>
                         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+                            {demo.enabled && !auth.user && (
+                                <Link
+                                    href={startDemo()}
+                                    as="button"
+                                    className={buttonClasses(
+                                        'primary',
+                                        'md',
+                                        'h-12 px-6 text-base',
+                                    )}
+                                >
+                                    <SparklesIcon className="size-5" />
+                                    Try the live demo
+                                </Link>
+                            )}
                             <ButtonLink
                                 href={auth.user ? dashboard() : register()}
+                                variant={
+                                    demo.enabled && !auth.user
+                                        ? 'secondary'
+                                        : 'primary'
+                                }
                                 className="h-12 px-6 text-base"
                             >
                                 {auth.user
@@ -106,6 +126,12 @@ export default function Welcome() {
                                     : 'Create a free account'}
                             </ButtonLink>
                         </div>
+                        {demo.enabled && !auth.user && (
+                            <p className="mt-4 text-sm text-slate-500">
+                                No sign-up needed. You get a private copy with
+                                two sample businesses, reset nightly.
+                            </p>
+                        )}
                     </div>
                 </section>
 

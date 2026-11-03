@@ -5,6 +5,7 @@ namespace App\Actions\Documents;
 use App\Enums\DocumentSourceType;
 use App\Enums\DocumentStatus;
 use App\Models\Document;
+use App\Services\AI\AiClient;
 use App\Services\AI\AiManager;
 use App\Services\AI\Exceptions\AiException;
 use App\Services\Documents\Chunking\TextChunk;
@@ -33,10 +34,12 @@ class IngestDocument
     ) {}
 
     /**
+     * @param  AiClient|null  $embedder  Override the embeddings client (the demo seeder uses a cached fixture).
+     *
      * @throws DocumentProcessingException
      * @throws AiException
      */
-    public function handle(Document $document): void
+    public function handle(Document $document, ?AiClient $embedder = null): void
     {
         $document->update(['status' => DocumentStatus::Processing, 'error_message' => null]);
 
@@ -57,7 +60,7 @@ class IngestDocument
             );
         }
 
-        [$vectors, $model] = $this->embed($chunks);
+        [$vectors, $model] = $this->embed($chunks, $embedder ?? $this->ai->embeddings());
 
         DB::transaction(function () use ($document, $chunks, $vectors, $model, $extracted, $pages): void {
             $document->chunks()->delete();
@@ -91,9 +94,8 @@ class IngestDocument
      * @param  list<TextChunk>  $chunks
      * @return array{list<list<float>>, string}
      */
-    private function embed(array $chunks): array
+    private function embed(array $chunks, AiClient $client): array
     {
-        $client = $this->ai->embeddings();
         $vectors = [];
         $model = $client->model();
 

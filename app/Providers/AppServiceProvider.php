@@ -9,6 +9,7 @@ use App\Services\VectorStore\MysqlJsonVectorStore;
 use App\Services\VectorStore\VectorStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
@@ -38,6 +39,18 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAuthorization();
         $this->configureRateLimiting();
+        $this->configureDevCommands();
+    }
+
+    /**
+     * Processes started by `composer run dev`. The server needs --no-reload so it
+     * honours PHP_CLI_SERVER_WORKERS (a streaming answer holds one worker), and
+     * the scheduler runs topic grouping locally.
+     */
+    protected function configureDevCommands(): void
+    {
+        DevCommands::artisan('serve --no-reload', 'server');
+        DevCommands::artisan('schedule:work', 'scheduler');
     }
 
     /**
@@ -45,6 +58,14 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('demo-session', fn (Request $request): Limit => Limit::perHour((int) config('demo.limits.demo_sessions_per_ip_per_hour'))
+            ->by('demo-session:'.$request->ip()));
+
+        // Every upload costs embedding tokens, so delete-and-reupload loops are capped in demo mode.
+        RateLimiter::for('documents', fn (Request $request): Limit => config('demo.enabled')
+            ? Limit::perHour((int) config('demo.limits.document_uploads_per_hour'))->by('documents:'.$request->user()?->id)
+            : Limit::perMinute(60)->by('documents:'.$request->user()?->id));
+
         RateLimiter::for('widget', function (Request $request): array {
             $tooMany = fn (): JsonResponse => response()->json([
                 'message' => 'You are sending messages very quickly. Please wait a moment and try again.',

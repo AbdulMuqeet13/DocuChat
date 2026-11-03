@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AI\SpendGuard;
 use App\Services\Branding\BrandingService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -52,8 +53,11 @@ class HandleInertiaRequests extends Middleware
                 ? $user->workspaces()->orderBy('name')->get(['id', 'name', 'brand_color', 'logo_path'])->all()
                 : [],
             'currentWorkspaceId' => fn (): ?int => $user?->current_workspace_id,
-            'demo' => [
+            'demo' => fn (): array => [
                 'enabled' => (bool) config('demo.enabled'),
+                'resetTime' => config('demo.enabled') ? (string) config('demo.reset_time') : null,
+                'aiPaused' => app(SpendGuard::class)->isExhausted(),
+                'isSandbox' => (bool) $user?->is_sandbox,
             ],
             'status' => fn (): ?string => $request->session()->get('status'),
         ];
